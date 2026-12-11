@@ -1,8 +1,12 @@
 param(
     [string]$UnityEditor,
-    [switch]$IncludeIap
+    [switch]$IncludeIap,
+    [switch]$VerifyPublishedGit
 )
 $ErrorActionPreference = 'Stop'
+if ($VerifyPublishedGit -and $IncludeIap) { throw 'Run published Git verification separately from local IAP compilation.' }
+$publishedUrl = 'https://github.com/a062680554009/JsonIAP.git#v0.2.0-alpha.1'
+$publishedCommit = 'b529dd57c4d25519ab352710de5e9574f6db0abe'
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $UnityEditor) {
     $hub = Join-Path $env:ProgramFiles 'Unity\Hub\Editor'
@@ -35,11 +39,17 @@ if ($exit -ne 0) { throw "Unity project creation failed ($exit). See $createLog"
 $packages = Join-Path $project 'Packages'
 $manifestPath = Join-Path $packages 'manifest.json'
 $package = Join-Path $packages 'com.jsoniap.catalog'
+if (-not $VerifyPublishedGit) {
 New-Item -ItemType Directory -Path $package | Out-Null
 foreach ($name in @('Runtime','Editor','Tests','Samples~','Documentation~','package.json','README.md','LICENSE','CHANGELOG.md','SECURITY.md','CONTRIBUTING.md')) {
     Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $package -Recurse
 }
+}
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+if ($VerifyPublishedGit) {
+    $manifest.dependencies | Add-Member -NotePropertyName 'com.jsoniap.catalog' -NotePropertyValue $publishedUrl -Force
+    Write-Host "Testing published Git package: $publishedUrl"
+}
 if (-not $manifest.dependencies.'com.unity.test-framework') {
     $manifest.dependencies | Add-Member -NotePropertyName 'com.unity.test-framework' -NotePropertyValue '1.1.33' -Force
 }
@@ -68,5 +78,16 @@ Write-Host "Tests: total=$total passed=$passed failed=$failed; Unity exit=$exit"
 Write-Host "Reports retained at $reports"
 if ($exit -ne 0 -or $total -lt 18 -or $failed -ne 0 -or $passed -ne $total) {
     throw 'Tests did not meet the pass gate (all tests must pass, minimum 18).'
+}
+if ($VerifyPublishedGit) {
+    $lockPath = Join-Path $packages 'packages-lock.json'
+    if (-not (Test-Path $lockPath)) { throw 'Package lock missing; Git resolution not verified.' }
+    $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
+    $resolved = $lock.dependencies.'com.jsoniap.catalog'
+    if ($resolved.source -ne 'git' -or $resolved.hash -ne $publishedCommit) {
+        throw "Unexpected Git resolution: source=$($resolved.source) hash=$($resolved.hash)"
+    }
+    Write-Host "PASS: Git source verified at $publishedCommit"
+    Copy-Item -LiteralPath $lockPath -Destination $reports
 }
 Write-Host 'PASS: JsonIAP Edit Mode tests. No real purchase was attempted.'

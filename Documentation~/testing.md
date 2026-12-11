@@ -26,3 +26,7 @@ See [Windows test runner](../Tools~/README.md). Execute once without IAP, then w
 - License scope is reviewed; legacy image is excluded from any distribution unless separately authorized.
 
 No stable release should be claimed until the applicable checks are complete.
+
+## Alpha.2 development checks (pending)
+
+Run the new Git verification mode against the published alpha.1 tag. Separately compile and manually exercise the Catalog Playground sample in an isolated editor project. These checks are not covered by the previous 18/18 reports.
