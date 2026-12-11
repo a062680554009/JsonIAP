@@ -1,0 +1,10 @@
+{
+  "name": "JsonIAP.Editor",
+  "rootNamespace": "JsonIAP.Editor",
+  "references": [
+    "JsonIAP.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "JsonIAP.Runtime",
+  "rootNamespace": "JsonIAP",
+  "autoReferenced": true
+}

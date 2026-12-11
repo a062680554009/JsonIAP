@@ -1,0 +1,2 @@
+# Exclude the legacy asset from git archive exports; Git clones retain it.
+/resist.webp export-ignore

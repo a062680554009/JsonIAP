@@ -1,0 +1,27 @@
+{
+  "name": "com.jsoniap.catalog",
+  "version": "0.2.0-alpha.1",
+  "displayName": "JsonIAP Catalog",
+  "description": "JSON product catalog validation for Unity with an optional IAP v5 integration sample.",
+  "unity": "2022.3",
+  "keywords": [
+    "iap",
+    "catalog",
+    "validation"
+  ],
+  "author": {
+    "name": "JsonIAP contributors"
+  },
+  "samples": [
+    {
+      "displayName": "Example catalog",
+      "description": "A fictional product catalog for local validation.",
+      "path": "Samples~/Example Catalog"
+    },
+    {
+      "displayName": "Unity IAP v5 Bridge",
+      "description": "Optional store integration example. Install Unity IAP 5.4.x separately before importing.",
+      "path": "Samples~/Unity IAP Bridge"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "id": "coins_100",
+      "type": "consumable"
+    },
+    {
+      "id": "unlock_all",
+      "type": "nonConsumable"
+    },
+    {
+      "id": "monthly",
+      "type": "subscription"
+    }
+  ]
+}

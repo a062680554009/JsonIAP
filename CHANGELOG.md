@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.2.0-alpha.1 — Alpha preview (2026-12-11)
+
+- Add optional Unity IAP 5.4.x sample for catalog mapping and store lifecycle.
+- Add catalog availability comparison and Edit Mode tests.
+- Document sandbox setup, fulfillment requirements and test checklist.
+- Add a Windows test runner and release verification gates.
+- Core remains independent of the purchasing package.
+- Maintainer-reported Windows Unity 6000.5.4f1 runs: 18/18 Edit Mode cases passed in each of two configurations, including one with the optional IAP bridge compiled. Store tests remain pending.
+
+## 0.1.0 — Development preview (unreleased)
+
+- Add JSON catalog model, lookup and validation.
+- Add editor validation menu, example catalog and Edit Mode tests.
+- Add installation, usage and security guidance.
+
+Unity compilation and store integration are not yet verified.

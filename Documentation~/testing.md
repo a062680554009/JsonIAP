@@ -1,0 +1,28 @@
+# Verification plan
+
+## Current evidence
+
+The package manifest and three assembly definitions were parsed as JSON. Runtime assembly references, editor-only assembly configuration, and example catalog structure were checked. The test sources contain 18 declared NUnit cases. These are structural checks, not executed C# tests.
+
+## Maintainer-reported local execution — 2026-12-11
+
+| Configuration | Editor | Passed | Failed | Exit |
+| --- | --- | ---: | ---: | ---: |
+| Core only | 6000.5.4f1 | 18 | 0 | 0 |
+| Core + optional IAP bridge (5.4.0 requested) | 6000.5.4f1 | 18 | 0 | 0 |
+
+Evidence: maintainer-provided screenshots of the Windows PowerShell runner output. This is not CI output; the XML reports, resolved package lock and editor logs have not been independently inspected. Both runs execute the same 18 cases; the second additionally imports the optional bridge for compilation. No store transaction, device, Git URL installation or Unity 2022.3 test was performed.
+
+## Local execution
+
+See [Windows test runner](../Tools~/README.md). Execute once without IAP, then with -IncludeIap. Keep both XML reports. Record the editor and resolved purchasing package versions.
+
+## Release gates
+
+- Core Edit Mode test report passes, including all 18 cases.
+- Optional IAP bridge compiles against IAP 5.4.0.
+- Integration verifies cancellation, disconnection, pending order replay, confirmation failures, and purchase history behavior in sandbox.
+- App-specific durable, idempotent fulfillment and verification are implemented and reviewed.
+- License scope is reviewed; legacy image is excluded from any distribution unless separately authorized.
+
+No stable release should be claimed until the applicable checks are complete.
