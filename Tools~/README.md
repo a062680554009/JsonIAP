@@ -1,0 +1,21 @@
+# Local Unity test runner (Windows)
+
+Prerequisites: Unity Hub with an activated Unity 2022.3 LTS or Unity 6 editor, Git, network access for Unity package resolution. No store accounts are required for the core tests.
+
+From the cloned preview repository, in PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools~\Run-UnityTests.ps1
+```
+
+To also compile the optional Unity IAP bridge with the selected Unity editor:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools~\Run-UnityTests.ps1 -IncludeIap
+```
+
+The script creates a fresh project under your temporary directory and copies the package into it without the legacy image. It never edits an existing Unity project. The optional bridge uses IAP 5.4.0; if package resolution fails, inspect the log and verify editor support. Supply -UnityEditor "C:\path\to\Unity.exe" if the automatically selected editor is unsuitable.
+
+The script retains the project, XML and logs; paths are printed on screen. A pass requires at least 18 tests, no failed or skipped cases, and a successful editor exit. The optional bridge is compiled, not exercised against a store. No live purchases are performed. Delete the temporary project manually after reviewing the results.
+
+This runner is newly written and has not yet been executed on Windows. If it fails, share the final console message and relevant log excerpts, with any credentials or personal data removed.

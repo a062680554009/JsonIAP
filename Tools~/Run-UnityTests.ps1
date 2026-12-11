@@ -1,0 +1,72 @@
+param(
+    [string]$UnityEditor,
+    [switch]$IncludeIap
+)
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+if (-not $UnityEditor) {
+    $hub = Join-Path $env:ProgramFiles 'Unity\Hub\Editor'
+    if (-not (Test-Path $hub)) { throw 'Unity Hub editor folder not found. Pass -UnityEditor with the full path to Unity.exe.' }
+    $editors = @(Get-ChildItem $hub -Directory | Where-Object { $_.Name -match '^(2022\.3|6000\.)' } | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'Editor\Unity.exe' } | Where-Object { Test-Path $_ })
+    if ($editors.Count -eq 0) { throw 'Install Unity 2022.3 LTS or Unity 6, or specify -UnityEditor.' }
+    $UnityEditor = $editors[0]
+}
+$UnityEditor = (Resolve-Path $UnityEditor).Path
+$version = Split-Path (Split-Path (Split-Path $UnityEditor -Parent) -Parent) -Leaf
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ('JsonIAP-Test-' + [guid]::NewGuid().ToString('N'))
+$project = Join-Path $work 'Project'
+$reports = Join-Path $work 'Reports'
+New-Item -ItemType Directory -Path $project,$reports | Out-Null
+
+function Invoke-Unity([string[]]$Arguments) {
+    # Windows paths cannot contain quotes; quote all arguments to preserve spaces.
+    $quoted = ($Arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
+    $proc = Start-Process -FilePath $UnityEditor -ArgumentList $quoted -Wait -PassThru
+    return $proc.ExitCode
+}
+
+Write-Host "Unity editor: $UnityEditor"
+Write-Host "Test project: $project"
+Write-Host "Reports: $reports"
+$createLog = Join-Path $reports 'create-project.log'
+$exit = Invoke-Unity -Arguments @('-batchmode','-nographics','-quit','-createProject',$project,'-logFile',$createLog)
+if ($exit -ne 0) { throw "Unity project creation failed ($exit). See $createLog" }
+
+$packages = Join-Path $project 'Packages'
+$manifestPath = Join-Path $packages 'manifest.json'
+$package = Join-Path $packages 'com.jsoniap.catalog'
+New-Item -ItemType Directory -Path $package | Out-Null
+foreach ($name in @('Runtime','Editor','Tests','Samples~','Documentation~','package.json','README.md','LICENSE','CHANGELOG.md','SECURITY.md','CONTRIBUTING.md')) {
+    Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $package -Recurse
+}
+$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+if (-not $manifest.dependencies.'com.unity.test-framework') {
+    $manifest.dependencies | Add-Member -NotePropertyName 'com.unity.test-framework' -NotePropertyValue '1.1.33' -Force
+}
+$testables = @($manifest.testables | Where-Object { $_ }) + 'com.jsoniap.catalog'
+$manifest | Add-Member -NotePropertyName 'testables' -NotePropertyValue @($testables | Select-Object -Unique) -Force
+if ($IncludeIap) {
+    $manifest.dependencies | Add-Member -NotePropertyName 'com.unity.purchasing' -NotePropertyValue '5.4.0' -Force
+    $sampleDir = Join-Path $project 'Assets\JsonIAPBridge'
+    New-Item -ItemType Directory -Path $sampleDir -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repo 'Samples~\Unity IAP Bridge\JsonIapStoreExample.cs') -Destination $sampleDir
+}
+# Write without BOM for Unity's package parser.
+[System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
+
+$results = Join-Path $reports 'results.xml'
+$log = Join-Path $reports 'unity-tests.log'
+$exit = Invoke-Unity -Arguments @('-batchmode','-nographics','-projectPath',$project,'-runTests','-testPlatform','EditMode','-testFilter','JsonIAP.Tests','-testResults',$results,'-logFile',$log)
+if (-not (Test-Path $results)) { throw "No test XML was produced (exit $exit). Check compilation, package resolution and licensing in $log" }
+[xml]$xml = Get-Content -LiteralPath $results -Raw
+$run = $xml.'test-run'
+if (-not $run) { throw "Missing NUnit test-run node in $results" }
+$passed = [int]$run.passed
+$failed = [int]$run.failed
+$total = [int]$run.total
+Write-Host "Tests: total=$total passed=$passed failed=$failed; Unity exit=$exit"
+Write-Host "Reports retained at $reports"
+if ($exit -ne 0 -or $total -lt 18 -or $failed -ne 0 -or $passed -ne $total) {
+    throw 'Tests did not meet the pass gate (all tests must pass, minimum 18).'
+}
+Write-Host 'PASS: JsonIAP Edit Mode tests. No real purchase was attempted.'

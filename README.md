@@ -61,7 +61,7 @@ Install Unity In-App Purchasing 5.4.x separately in Package Manager, then import
 
 ## Tests
 
-Install Unity Test Framework in the consuming project and add "com.jsoniap.catalog" to the testables array in Packages/manifest.json. Open Window > General > Test Runner and run Edit Mode tests. The tests are included but have not yet been run in Unity.
+Install Unity Test Framework in the consuming project and add "com.jsoniap.catalog" to the testables array in Packages/manifest.json. Open Window > General > Test Runner and run Edit Mode tests. The tests are included but have not yet been run in Unity. For repeatable Windows runs in a disposable project, see [local test runner](Tools~/README.md) and [verification plan](Documentation~/testing.md).
 
 ## Security and roadmap
 
