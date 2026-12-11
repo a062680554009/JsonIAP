@@ -1,9 +1,9 @@
 # Unity IAP 5.4.x integration preview
 
-The catalog package itself requires no purchasing SDK. The optional sample targets the native StoreController API in Unity IAP 5.4.x. Unity compilation and sandbox tests are pending. Do not use it to take real payments before completing verification.
+The catalog package itself requires no purchasing SDK. The optional sample targets the native StoreController API in Unity IAP 5.4.x. The maintainer reported a successful compilation with the optional sample included on Unity 6000.5.4f1 with IAP 5.4.0 requested. Sandbox tests remain pending. Do not use it to take real payments before completing verification.
 
 1. Install Unity In-App Purchasing 5.4.x in a separate Unity test project.
-2. Install JsonIAP from its preview Git branch and import both samples through Package Manager.
+2. Install JsonIAP from its alpha commit or tag and import both samples through Package Manager.
 3. Add JsonIapStoreExample to a persistent game object; assign the example JSON or a catalog with your own sandbox product IDs.
 4. Configure the appropriate Apple or Google test store and matching product IDs. Initialize any services required by your Unity configuration.
 5. In application bootstrap code, subscribe to PendingPurchase, PurchasesFetched, PurchaseFailed, ConfirmationResult, StoreError and AvailabilityChanged before awaiting InitializeAsync. Keep only one controller instance. InitializeAsync starts product retrieval; Ready is set only after purchase history is returned, and is not proof of ownership.

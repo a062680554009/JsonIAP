@@ -18,4 +18,4 @@ The script creates a fresh project under your temporary directory and copies the
 
 The script retains the project, XML and logs; paths are printed on screen. A pass requires at least 18 tests, no failed or skipped cases, and a successful editor exit. The optional bridge is compiled, not exercised against a store. No live purchases are performed. Delete the temporary project manually after reviewing the results.
 
-This runner is newly written and has not yet been executed on Windows. If it fails, share the final console message and relevant log excerpts, with any credentials or personal data removed.
+The maintainer reported two successful runs on Windows with Unity 6000.5.4f1 on 2026-12-11 (18/18 tests each). Raw reports have not been independently inspected. If it fails, share the final console message and relevant log excerpts, with any credentials or personal data removed.

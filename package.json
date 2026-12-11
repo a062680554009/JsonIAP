@@ -1,8 +1,8 @@
 {
   "name": "com.jsoniap.catalog",
-  "version": "0.2.0",
+  "version": "0.2.0-alpha.1",
   "displayName": "JsonIAP Catalog",
-  "description": "JSON product catalog validation and optional Unity IAP v5 integration example.",
+  "description": "JSON product catalog validation for Unity with an optional IAP v5 integration sample.",
   "unity": "2022.3",
   "keywords": [
     "iap",

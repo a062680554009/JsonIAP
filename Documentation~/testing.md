@@ -4,7 +4,14 @@
 
 The package manifest and three assembly definitions were parsed as JSON. Runtime assembly references, editor-only assembly configuration, and example catalog structure were checked. The test sources contain 18 declared NUnit cases. These are structural checks, not executed C# tests.
 
-Unity is required to validate compilation and runtime behavior. No Unity test results or device test results are available yet.
+## Maintainer-reported local execution — 2026-12-11
+
+| Configuration | Editor | Passed | Failed | Exit |
+| --- | --- | ---: | ---: | ---: |
+| Core only | 6000.5.4f1 | 18 | 0 | 0 |
+| Core + optional IAP bridge (5.4.0 requested) | 6000.5.4f1 | 18 | 0 | 0 |
+
+Evidence: maintainer-provided screenshots of the Windows PowerShell runner output. This is not CI output; the XML reports, resolved package lock and editor logs have not been independently inspected. Both runs execute the same 18 cases; the second additionally imports the optional bridge for compilation. No store transaction, device, Git URL installation or Unity 2022.3 test was performed.
 
 ## Local execution
 
