@@ -30,3 +30,5 @@ No stable release should be claimed until the applicable checks are complete.
 ## Alpha.2 development checks (pending)
 
 Run the new Git verification mode against the published alpha.1 tag. Separately compile and manually exercise the Catalog Playground sample in an isolated editor project. These checks are not covered by the previous 18/18 reports.
+
+The first published-tag verification attempt reported zero discovered tests and exit code 0. It failed the minimum test count gate; Git resolution was not checked by that run. The updated runner separates package resolution from test discovery and retains diagnostic files. Retest pending.

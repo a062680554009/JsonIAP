@@ -54,7 +54,7 @@ if (-not $manifest.dependencies.'com.unity.test-framework') {
     $manifest.dependencies | Add-Member -NotePropertyName 'com.unity.test-framework' -NotePropertyValue '1.1.33' -Force
 }
 $testables = @($manifest.testables | Where-Object { $_ }) + 'com.jsoniap.catalog'
-$manifest | Add-Member -NotePropertyName 'testables' -NotePropertyValue @($testables | Select-Object -Unique) -Force
+$manifest | Add-Member -NotePropertyName 'testables' -NotePropertyValue ([string[]]@($testables | Select-Object -Unique)) -Force
 if ($IncludeIap) {
     $manifest.dependencies | Add-Member -NotePropertyName 'com.unity.purchasing' -NotePropertyValue '5.4.0' -Force
     $sampleDir = Join-Path $project 'Assets\JsonIAPBridge'
@@ -64,6 +64,32 @@ if ($IncludeIap) {
 # Write without BOM for Unity's package parser.
 [System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
 
+if ($VerifyPublishedGit) {
+    # Resolve and compile packages in a separate editor session before test discovery.
+    $resolveLog = Join-Path $reports 'resolve-packages.log'
+    Copy-Item -LiteralPath $manifestPath -Destination $reports
+    Write-Host 'Resolving Git package and compiling before test discovery...'
+    $resolveExit = Invoke-Unity -Arguments @('-batchmode','-nographics','-quit','-projectPath',$project,'-logFile',$resolveLog)
+    $lockPath = Join-Path $packages 'packages-lock.json'
+    if (Test-Path $lockPath) { Copy-Item -LiteralPath $lockPath -Destination $reports }
+    if ($resolveExit -ne 0) { throw "Package import failed ($resolveExit). Check $resolveLog" }
+    if (-not (Test-Path $lockPath)) { throw "Package lock missing. Check $resolveLog" }
+    $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
+    $resolved = $lock.dependencies.'com.jsoniap.catalog'
+    if (-not $resolved -or $resolved.source -ne 'git' -or $resolved.hash -ne $publishedCommit) {
+        throw "Git package resolution failed or wrong commit: source=$($resolved.source) hash=$($resolved.hash). Check $resolveLog"
+    }
+    Write-Host "PASS: Git source verified at $publishedCommit"
+    $currentManifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    if (@($currentManifest.testables) -notcontains 'com.jsoniap.catalog') {
+        throw 'Package testables entry missing after import.'
+    }
+    $assemblies = Join-Path $project 'Library\ScriptAssemblies'
+    foreach ($dll in @('JsonIAP.Runtime.dll','JsonIAP.Tests.dll')) {
+        $compiled = Test-Path (Join-Path $assemblies $dll)
+        Write-Host "$dll compiled: $compiled"
+    }
+}
 $results = Join-Path $reports 'results.xml'
 $log = Join-Path $reports 'unity-tests.log'
 $exit = Invoke-Unity -Arguments @('-batchmode','-nographics','-projectPath',$project,'-runTests','-testPlatform','EditMode','-testFilter','JsonIAP.Tests','-testResults',$results,'-logFile',$log)
@@ -77,17 +103,7 @@ $total = [int]$run.total
 Write-Host "Tests: total=$total passed=$passed failed=$failed; Unity exit=$exit"
 Write-Host "Reports retained at $reports"
 if ($exit -ne 0 -or $total -lt 18 -or $failed -ne 0 -or $passed -ne $total) {
+    if ($total -eq 0) { throw "No tests discovered. Inspect $log and, for Git mode, resolve-packages.log and packages-lock.json in $reports. Do not treat this as a pass." }
     throw 'Tests did not meet the pass gate (all tests must pass, minimum 18).'
-}
-if ($VerifyPublishedGit) {
-    $lockPath = Join-Path $packages 'packages-lock.json'
-    if (-not (Test-Path $lockPath)) { throw 'Package lock missing; Git resolution not verified.' }
-    $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
-    $resolved = $lock.dependencies.'com.jsoniap.catalog'
-    if ($resolved.source -ne 'git' -or $resolved.hash -ne $publishedCommit) {
-        throw "Unexpected Git resolution: source=$($resolved.source) hash=$($resolved.hash)"
-    }
-    Write-Host "PASS: Git source verified at $publishedCommit"
-    Copy-Item -LiteralPath $lockPath -Destination $reports
 }
 Write-Host 'PASS: JsonIAP Edit Mode tests. No real purchase was attempted.'

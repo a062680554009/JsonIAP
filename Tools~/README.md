@@ -29,3 +29,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools~\Run-UnityTests.ps1 
 ```
 
 This creates a separate test project and installs the published package through Unity's Git dependency mechanism instead of embedding the local source. It checks the resolved Git commit and retains the package lock alongside the test XML. This mode has not yet been run. Do not combine it with -IncludeIap.
+
+### Git discovery troubleshooting
+
+The first maintainer run returned zero discovered tests, exit 0. The verification mode now imports packages in a separate Unity session, checks the pinned Git lock before running tests, prints assembly presence and preserves resolution diagnostics. This is a proposed fix; the updated mode has not yet been executed.
