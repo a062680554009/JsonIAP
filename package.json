@@ -1,0 +1,22 @@
+{
+  "name": "com.jsoniap.catalog",
+  "version": "0.1.0",
+  "displayName": "JsonIAP Catalog",
+  "description": "JSON-based in-app purchase catalog validation for Unity. No payment processing.",
+  "unity": "2022.3",
+  "keywords": [
+    "iap",
+    "catalog",
+    "validation"
+  ],
+  "author": {
+    "name": "JsonIAP contributors"
+  },
+  "samples": [
+    {
+      "displayName": "Example catalog",
+      "description": "A fictional product catalog for local validation.",
+      "path": "Samples~/Example Catalog"
+    }
+  ]
+}
