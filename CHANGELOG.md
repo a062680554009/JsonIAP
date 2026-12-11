@@ -5,6 +5,8 @@
 - Add offline Catalog Playground sample for interactive demonstrations.
 - Add a published Git tag verification mode to the Windows runner.
 - Document the next security and fulfillment milestones.
+- Add persistent Unity asset metadata to address missing assemblies in immutable Git installs.
+- Add commit-pinned candidate verification without changing the alpha.1 release tag.
 - New code is pending Unity compilation and local execution.
 
 ## 0.2.0-alpha.1 — Alpha preview (2026-12-11)

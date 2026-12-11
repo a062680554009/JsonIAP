@@ -33,3 +33,7 @@ This creates a separate test project and installs the published package through 
 ### Git discovery troubleshooting
 
 The first maintainer run returned zero discovered tests, exit 0. The verification mode now imports packages in a separate Unity session, checks the pinned Git lock before running tests, prints assembly presence and preserves resolution diagnostics. This is a proposed fix; the updated mode has not yet been executed.
+
+### Test a corrected Git candidate
+
+The alpha.1 tag lacks asset metadata and the maintainer's Git import resolved the commit but discovered no tests. Do not repeat the alpha.1 test expecting it to pass. To test a corrected development commit, use -VerifyPublishedGit -GitRevision followed by its full SHA. This verifies the candidate rather than moving the published tag.

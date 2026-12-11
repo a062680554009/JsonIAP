@@ -10,7 +10,7 @@ Alpha preview. Core targets Unity 2022.3 LTS and newer, but the only reported te
 
 ## Installation
 
-In Unity Package Manager, choose **Add package from git URL** and use the following published tag URL. Git URL installation itself has not yet been independently tested; the reported tests used an embedded local package.
+In Unity Package Manager, choose **Add package from git URL** and use the following published tag URL. The alpha.1 Git URL resolved correctly in a maintainer test, but the runtime and test assemblies were missing and no tests were discovered. The published tag lacks Unity asset metadata. Use the embedded local runner for alpha.1 evaluation or a corrected alpha.2 candidate once validated; do not treat alpha.1 Git installation as functional.
 
 ```
 https://github.com/a062680554009/JsonIAP.git#v0.2.0-alpha.1

@@ -32,3 +32,7 @@ No stable release should be claimed until the applicable checks are complete.
 Run the new Git verification mode against the published alpha.1 tag. Separately compile and manually exercise the Catalog Playground sample in an isolated editor project. These checks are not covered by the previous 18/18 reports.
 
 The first published-tag verification attempt reported zero discovered tests and exit code 0. It failed the minimum test count gate; Git resolution was not checked by that run. The updated runner separates package resolution from test discovery and retains diagnostic files. Retest pending.
+
+## Git import diagnosis
+
+The second maintainer run verified the alpha.1 Git commit but neither JsonIAP.Runtime.dll nor JsonIAP.Tests.dll was present; zero tests were discovered. The repository lacked Unity asset metadata, a known cause of ignored assets in immutable Git packages. Alpha.2 adds persistent .meta files for package code, assembly definitions, relevant directories, samples and package documentation. The original alpha.1 tag is unchanged. Test the corrected candidate by pinning a full commit SHA; this fix is not verified until Unity discovers and passes all tests.
