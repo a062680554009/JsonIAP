@@ -1,19 +1,19 @@
 # JsonIAP
 
-**v0.2.0-alpha.1 — pre-release** · MIT (package source only)
+**Development: v0.2.0-alpha.2 · Published: v0.2.0-alpha.1** · MIT (package source only)
 
 An early-stage Unity package for defining in-app purchase product catalogs in JSON and catching configuration mistakes before connecting to a payment provider.
 
 ## Status
 
-Alpha preview. Core targets Unity 2022.3 LTS and newer, but the only reported tested editor is Unity 6000.5.4f1 on Windows. The maintainer's console output on 2026-12-11 reports 18/18 Edit Mode tests passing with and without the optional Unity IAP 5.4.0 sample included (36 executions, 18 distinct cases; exit code 0 in both runs). The sample was included in the second compilation, not exercised against a real store. Original XML and editor logs were not independently inspected. Device testing, transaction verification and entitlement storage are still pending.
+Alpha preview. Core targets Unity 2022.3 LTS and newer, but the only reported tested editor is Unity 6000.5.4f1 on Windows. For the published alpha.1 code, the maintainer's console output on 2026-12-11 reports 18/18 Edit Mode tests passing with and without the optional Unity IAP 5.4.0 sample included (36 executions, 18 distinct cases; exit code 0 in both runs). The sample was included in the second compilation, not exercised against a real store. Original XML and editor logs were not independently inspected. Device testing, transaction verification and entitlement storage are still pending.
 
 ## Installation
 
-In Unity Package Manager, choose **Add package from git URL** and use the following default-branch URL after the alpha changes are merged. For reproducibility, pin a specific commit or published tag. Git URL installation itself has not yet been independently tested; the reported tests used an embedded local package.
+In Unity Package Manager, choose **Add package from git URL** and use the following published tag URL. Git URL installation itself has not yet been independently tested; the reported tests used an embedded local package.
 
 ```
-https://github.com/a062680554009/JsonIAP.git
+https://github.com/a062680554009/JsonIAP.git#v0.2.0-alpha.1
 ```
 
 ## Define a catalog
@@ -56,6 +56,10 @@ public class CatalogExample : MonoBehaviour
 ```
 
 The loader checks schema version, missing products, duplicate IDs, supported product types and a conservative identifier format (lowercase letters, digits, dots and underscores; 1–100 characters; starts with a letter or digit). This is a package convention, not a guarantee of acceptance by every store. Supported types are consumable, nonConsumable and subscription. Unity's JsonUtility ignores unknown fields; this is semantic validation, not strict JSON Schema validation.
+
+## Catalog Playground (alpha.2 development sample)
+
+Import the Catalog Playground sample from the development version and open **Window > JsonIAP > Catalog Playground**. Edit JSON, simulate store IDs, and compare available, missing and unexpected products. No SDK, account, or purchase is required. The new sample is not yet compiled in Unity. See [demo guide](Documentation~/playground.md).
 
 ## Optional Unity IAP integration
 
